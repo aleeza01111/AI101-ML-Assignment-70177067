@@ -4,12 +4,12 @@
 |---|---|
 | Name | Aleeza Batool |
 | Roll No. | 70177067 |
-| Section | (write section here) |
+| Section | A |
 
 ## Graded tasks (one per pool)
-- Pool A: (write task ID, e.g. A1)
-- Pool B: (write task ID, e.g. B1)
-- Pool C: C2 (Abstractive news summarisation, XSum)
+- Pool A: (A2)
+- Pool B: (B3)
+- Pool C: (C2)
 
 ## Links
 - C2 notebook: `C2_XSum_Summarisation/C2_notebook.ipynb`
