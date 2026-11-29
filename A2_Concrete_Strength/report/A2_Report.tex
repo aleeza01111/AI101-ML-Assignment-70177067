@@ -1,0 +1,130 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[margin=0.65in,columnsep=0.25in]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb,xcolor,caption,titlesec,enumitem}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\small\bfseries}{\thesubsection}{0.5em}{}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1em}
+\newcommand{\todo}[1]{\textbf{\textcolor{red}{[#1]}}}
+\newcommand{\fig}[3]{\IfFileExists{#1}{\includegraphics[width=#3\columnwidth]{#1}}{\fbox{\parbox{0.9\columnwidth}{\centering Upload \detokenize{#1} to Overleaf}}}}
+\begin{document}
+\twocolumn[{%
+\begin{center}
+{\scriptsize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[3pt]
+{\large\bfseries Task A2: Predicting Concrete Compressive Strength}\\[2pt]
+{\small \todo{Student Name} \;|\; Roll No.\ 70177067 \;|\; Section \todo{Section}}\\[1pt]
+{\scriptsize Repository: https://github.com/\todo{username}/AI101-ML-Assignment-70177067 \;|\; Instructor: Dr.\ Muhammad Awais, AI Architect}
+\end{center}
+\vspace{4pt}
+}]
+
+\section{Introduction}
+Concrete strength is normally confirmed by laboratory tests that take up to 28 days, which delays construction decisions. A model that predicts compressive strength from the mix design and the age of the sample lets engineers screen mixes early. I compared linear regression, polynomial ridge regression, a random forest and a small neural network on the UCI concrete dataset. The tuned random forest with two engineered features reached a test RMSE of 4.888 MPa, 34\% lower than the linear baseline (7.448 MPa).
+
+\section{Problem Statement}
+Given $\mathbf{x}\in\mathbb{R}^{10}$ (cement, blast-furnace slag, fly ash, water, superplasticiser, coarse and fine aggregate, age, plus the engineered water/cement ratio and $\log$(age)), learn $f:\mathbf{x}\mapsto y$, where $y\in\mathbb{R}$ is the compressive strength in MPa. This is supervised regression. Success is measured by RMSE (primary), MAE and $R^2$ on a held-out test set. The relation between age and strength is strongly non-linear.
+
+\section{Dataset Used}
+I used the Concrete Compressive Strength dataset from the UCI Machine Learning Repository [1] (id 165), licensed CC BY 4.0 \todo{verify on UCI page}. It contains 1,030 laboratory samples with 8 numeric inputs (mix components in kg/m$^3$, age in days) and the strength in MPa as target. Cleaning: 25 exact duplicate rows (inputs and target) were removed before splitting, leaving 1,005 samples; there were no missing values. I added two features: water/cement ratio and $\log$(age).
+
+\section{Dataset Statistics}
+Table~\ref{t1} summarises the cleaned data. Figure~\ref{f1} shows that strength rises quickly with age and then levels off, and falls as the water/cement ratio grows.
+
+\begin{table}[h]
+\centering\small
+\caption{Dataset statistics.}\label{t1}
+\begin{tabular}{ll}
+\toprule
+Property & Value\\
+\midrule
+Samples (after cleaning) & 1,005 (25 duplicates removed)\\
+Features (numeric/categ./text) & 8 + 2 engineered / 0 / 0\\
+Target range (MPa) & \todo{min} to \todo{max}\\
+Target mean $\pm$ sd (MPa) & \todo{mean} $\pm$ \todo{sd}\\
+Missing values (\%) & 0\\
+Train / validation / test & 804 / (5-fold CV) / 201\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\fig{fig_scatter.png}{}{1.0}
+\caption{Strength vs.\ age (left) and vs.\ water/cement ratio (right).}\label{f1}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised regression. Models: Linear Regression (baseline); Polynomial + Ridge, which can fit curved relations while the penalty limits overfitting; Random Forest, which captures non-linearity and interactions without scaling; and an MLP regressor as a neural model. Every model was trained on the original 8 features and on the 10 engineered features to measure the effect of feature engineering.
+
+\subsection{Data Split Approach}
+80/20 train/test split (804/201) with random seed 42; original and engineered versions use the same rows. Duplicates were removed before splitting to avoid test examples leaking into training. Tuning used 5-fold cross-validation on the training set only. Scaling and polynomial expansion sit inside a scikit-learn Pipeline, so they are fitted on training data only. The test set was used once for the final evaluation.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering\footnotesize
+\caption{Hyperparameter settings (tuned on engineered features).}\label{t2}
+\begin{tabular}{p{1.0cm}p{3.5cm}p{2.5cm}}
+\toprule
+Model & Search space & Selected\\
+\midrule
+Linear & none & none\\
+Poly+ Ridge & degree $\in\{1,2,3\}$, $\alpha\in\{0.01,0.1,1,10,100\}$ & degree 3, $\alpha=10$\\
+Random Forest & trees $\in\{100,300\}$, depth $\in\{$None,10,20$\}$, min leaf $\in\{1,2,4\}$ & 300 trees, depth None, min leaf 1\\
+MLP & not tuned & 2 hidden layers (64,64), Adam (default lr 0.001), batch 200, early stopping, max 2000 epochs\\
+\bottomrule
+\end{tabular}
+\end{table}
+CV RMSE (mean $\pm$ sd) of the selected models: Poly+Ridge $5.450\pm0.499$, Random Forest $5.170\pm0.336$.
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering\small
+\caption{Test-set results (engineered features). Best value in bold.}\label{t3}
+\begin{tabular}{lccc}
+\toprule
+Model & MAE & RMSE & $R^2$\\
+\midrule
+Linear (baseline) & 5.769 & 7.448 & 0.814\\
+Poly+Ridge (tuned) & 3.826 & 5.493 & 0.899\\
+Random Forest (tuned) & \textbf{3.382} & \textbf{4.888} & \textbf{0.920}\\
+MLP & 3.817 & 5.445 & 0.901\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\fig{fig_pred_vs_actual.png}{}{0.62}
+\caption{Random Forest: predicted vs.\ actual strength on the test set.}\label{f2}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Best model.} The tuned Random Forest wins on all three metrics. Poly+Ridge and the MLP are close to each other (RMSE 5.493 vs.\ 5.445), and with only 201 test samples this small gap may be chance.
+
+\textbf{Why the linear baseline fails.} Linear regression assumes a straight-line relation between inputs and strength. Strength actually rises fast with age and then flattens (Fig.~\ref{f1}), so the linearity assumption is violated.
+
+\textbf{Effect of engineered features.} With default settings, RMSE on original vs.\ engineered features was: Linear 11.191 vs.\ 7.448, Poly+Ridge 8.246 vs.\ 5.911, Random Forest 5.255 vs.\ 4.878. All models improved, but the linear model gained most. A likely reason is that $\log$(age) gives it the curved age effect it cannot learn itself, while trees already split on age and need less help.
+
+\textbf{Feature importance.} In the Random Forest, the water/cement ratio is the most important feature (0.366), followed by age (0.182) and $\log$(age) (0.175), which measure the same quantity and share importance. Fly ash (0.013) matters least. For an engineer, the water/cement ratio is the main design lever, more than the cement amount alone.
+
+\textbf{Error analysis.} Mean absolute error by age band was 2.80 MPa (1--7 days, n=56), 3.98 (8--28 days, n=89), 3.19 (29--90, n=27) and 2.85 (91--365, n=29). The largest errors are at 8--28 days, not at the youngest ages. Possibly this is because strengths vary most in this range, but I did not test this.
+
+\textbf{Limitations.} Results come from one split with 201 test samples; band counts are small; the MLP was not tuned.
+
+\section{Conclusion}
+The tuned Random Forest on engineered features worked best (RMSE 4.888 MPa, $R^2$ 0.920), and the water/cement ratio and $\log$(age) helped every model, most of all the linear one. Results rest on a single split. Next I would try gradient boosting, tune the MLP, and use repeated cross-validation to check that differences are stable.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic) for explaining the assignment, step-by-step code guidance, debugging, building the notebook structure and drafting the text of this report. The following parts were generated or substantially assisted by AI: the notebook cells and all report sections. I verified this content by running every notebook cell in Google Colab and checking that every number in this report matches the notebook output. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{d} I-C. Yeh, ``Concrete Compressive Strength,'' UCI Machine Learning Repository, 1998. https://archive.ics.uci.edu/dataset/165
+\bibitem{s} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' JMLR, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+\end{document}
