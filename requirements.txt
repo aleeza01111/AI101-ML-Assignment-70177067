@@ -6,3 +6,4 @@ datasets
 transformers
 rouge_score
 sentencepiece
+torch
