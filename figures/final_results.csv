@@ -1,0 +1,5 @@
+Model,MAE,RMSE,R2
+"Linear (baseline, engineered)",5.769,7.448,0.814
+PolyRidge (tuned),3.826,5.493,0.899
+RandomForest (tuned),3.382,4.888,0.92
+MLP (engineered),3.817,5.445,0.901
