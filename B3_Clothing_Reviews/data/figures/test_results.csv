@@ -1,0 +1,7 @@
+Model,ClassWeight,C,Accuracy,MacroF1,WeightedF1,OrdinalMAE
+LogReg,none,10.0,0.644,0.447,0.63,0.438
+LogReg,balanced,1.0,0.628,0.476,0.638,0.456
+LinearSVM,none,1.0,0.644,0.443,0.627,0.449
+LinearSVM,balanced,0.1,0.654,0.467,0.644,0.435
+LightGBM,none,,0.641,0.422,0.619,0.456
+LightGBM,balanced,,0.621,0.443,0.62,0.461

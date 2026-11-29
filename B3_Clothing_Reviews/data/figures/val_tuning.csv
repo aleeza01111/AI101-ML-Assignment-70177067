@@ -1,0 +1,11 @@
+Model,ClassWeight,C,Val MacroF1
+LogReg,none,1.0,0.4307
+LogReg,none,10.0,0.4533
+LogReg,balanced,1.0,0.4679
+LogReg,balanced,10.0,0.4652
+LinearSVM,none,0.1,0.4007
+LinearSVM,none,1.0,0.4485
+LinearSVM,balanced,0.1,0.4722
+LinearSVM,balanced,1.0,0.4543
+LightGBM,none,,0.4545
+LightGBM,balanced,,0.474
